@@ -105,7 +105,8 @@ namespace AvaloniaEdit.CodeCompletion
         public void Show()
         {
             Height = double.NaN;
-            
+            _isAnchoredToLine |= PlacementAnchor == PopupAnchor.TopLeft && PlacementRect == null;
+
             if (_document != null && StartOffset != TextArea.Caret.Offset)
             {
                 SetPosition(new TextViewPosition(_document.GetLocation(StartOffset)));
@@ -345,6 +346,8 @@ namespace AvaloniaEdit.CodeCompletion
 
         private Point _visualLocation;
         private Point _visualLocationTop;
+        private Point _visualLocationBottom;
+        private bool _isAnchoredToLine;
 
         public Vector AdditionalOffset { get; set; } = Vector.Zero;
         public VisualYPosition VisualPosition { get; set; } = VisualYPosition.LineBottom;
@@ -359,6 +362,7 @@ namespace AvaloniaEdit.CodeCompletion
 
             _visualLocation = textView.GetVisualPosition(position, VisualPosition);
             _visualLocationTop = textView.GetVisualPosition(position, VisualYPosition.LineTop);
+            _visualLocationBottom = textView.GetVisualPosition(position, VisualYPosition.LineBottom);
 
             UpdatePosition();
         }
@@ -372,6 +376,21 @@ namespace AvaloniaEdit.CodeCompletion
             var textView = TextArea.TextView;
 
             var position = _visualLocation - textView.ScrollOffset + AdditionalOffset;
+
+            var isAbove = PlacementGravity.HasFlag(PopupGravity.Top);
+            if (_isAnchoredToLine && (isAbove || PlacementGravity.HasFlag(PopupGravity.Bottom)))
+            {
+                // Uses the text line as anchor, so the window moves to the other side of the line instead of covering
+                // it when there is not enough space
+                var top = _visualLocationTop.Y - textView.ScrollOffset.Y;
+                var bottom = _visualLocationBottom.Y - textView.ScrollOffset.Y;
+                if (isAbove) top = position.Y;
+                else bottom = position.Y;
+
+                PlacementAnchor = isAbove ? PopupAnchor.TopLeft : PopupAnchor.BottomLeft;
+                PlacementRect = new Rect(position.X, Math.Min(top, bottom), 1, Math.Abs(bottom - top));
+                return;
+            }
 
             this.HorizontalOffset = position.X;
             this.VerticalOffset = position.Y;

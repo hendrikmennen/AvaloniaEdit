@@ -65,7 +65,9 @@ namespace AvaloniaEdit.CodeCompletion
                 // controlled explicitly.
                 IsLightDismissEnabled = false,
 
-                PlacementTarget = this,
+                // Relative to the list and not to its top level, which is the whole window in the overlay layer
+                PlacementTarget = CompletionList,
+                Placement = PlacementMode.RightEdgeAlignedTop,
                 Child = _toolTipContent,
             };
 
@@ -98,43 +100,34 @@ namespace AvaloniaEdit.CodeCompletion
             var description = item?.Description;
             
     
-            if (description != null && TopLevel.GetTopLevel(CompletionList) is Control placementTarget && CompletionList.CurrentList != null)
+            if (description != null && TopLevel.GetTopLevel(CompletionList) != null && CompletionList.CurrentList != null)
             {
                 _toolTipContent.Content = description;
-
-                double yOffset = 0;
-                var selectedIndex = CompletionList.ListBox.SelectedIndex;
-                    
-                var itemContainer = CompletionList.ListBox.ContainerFromIndex(selectedIndex);
-                    
-                if (itemContainer != null)
-                {
-                    _toolTip.Placement = PlacementMode.RightEdgeAlignedTop;
-                    var position = itemContainer.TranslatePoint(new Point(0, 0), placementTarget);
-                    if (position.HasValue) yOffset = position.Value.Y;
-                }
-                else 
-                {
-                    //When scrolling down the container is not always ready
-                    //If that happens we align the tooltip at the bottom or top
-                    if (CompletionList.ListBox.FirstVisibleItem < selectedIndex)
-                    {
-                        _toolTip.Placement = PlacementMode.RightEdgeAlignedBottom;
-                    }
-                    else
-                    {
-                        _toolTip.Placement = PlacementMode.RightEdgeAlignedTop;
-                    }
-                }
-                   
-                _toolTip.Offset = new Point(2, yOffset);
-                _toolTip.PlacementTarget = placementTarget;
+                // Popups in the overlay layer and native popups can't be mixed, they would cover each other
+                _toolTip.ShouldUseOverlayLayer = ShouldUseOverlayLayer;
+                UpdateToolTipPosition();
                 _toolTip.IsOpen = true;
             }
             else
             {
                 _toolTip.IsOpen = false;
             }
+        }
+
+        // The list scrolls to the selected item after the selection changed, so its position is only known after layout
+        private void CompletionList_LayoutUpdated(object sender, EventArgs e)
+        {
+            if (_toolTip is { IsOpen: true }) UpdateToolTipPosition();
+        }
+
+        private void UpdateToolTipPosition()
+        {
+            var listBox = CompletionList.ListBox;
+            var y = listBox?.ContainerFromIndex(listBox.SelectedIndex)?.TranslatePoint(default, CompletionList)?.Y;
+            // Not scrolled into view yet, or scrolled out of it
+            if (y == null) return;
+
+            _toolTip.Offset = new Point(2, Math.Clamp(y.Value, 0, Math.Max(0, CompletionList.Bounds.Height)));
         }
 
         #endregion
@@ -158,6 +151,7 @@ namespace AvaloniaEdit.CodeCompletion
             CompletionList.InsertionRequested += CompletionList_InsertionRequested;
             CompletionList.SelectionChanged += CompletionList_SelectionChanged;
             CompletionList.SizeChanged += CompletionList_SizeChanged;
+            CompletionList.LayoutUpdated += CompletionList_LayoutUpdated;
             TextArea.Caret.PositionChanged += CaretPositionChanged;
             TextArea.PointerWheelChanged += TextArea_MouseWheel;
             TextArea.TextInput += TextArea_PreviewTextInput;
@@ -169,6 +163,7 @@ namespace AvaloniaEdit.CodeCompletion
             CompletionList.InsertionRequested -= CompletionList_InsertionRequested;
             CompletionList.SelectionChanged -= CompletionList_SelectionChanged;
             CompletionList.SizeChanged -= CompletionList_SizeChanged;
+            CompletionList.LayoutUpdated -= CompletionList_LayoutUpdated;
             TextArea.Caret.PositionChanged -= CaretPositionChanged;
             TextArea.PointerWheelChanged -= TextArea_MouseWheel;
             TextArea.TextInput -= TextArea_PreviewTextInput;
