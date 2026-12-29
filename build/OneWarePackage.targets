@@ -1,0 +1,17 @@
+<Project>
+  <!-- Package properties of the OneWare fork. Import it after PackEnable.targets, which sets those of the original. -->
+  <PropertyGroup>
+    <Authors>AvaloniaUI OÜ; Hendrik Mennen</Authors>
+    <PackageIcon>package-icon.png</PackageIcon>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/hendrikmennen/AvaloniaEdit</PackageProjectUrl>
+    <PackageReleaseNotes>https://github.com/hendrikmennen/AvaloniaEdit/commits</PackageReleaseNotes>
+    <RepositoryUrl>https://github.com/hendrikmennen/AvaloniaEdit</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Remove="$(RepositoryTargetsRoot)/../branding/icon.png" />
+    <None Include="$(MSBuildThisFileDirectory)package-icon.png" Pack="true" Visible="false" PackagePath="" />
+  </ItemGroup>
+</Project>

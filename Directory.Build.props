@@ -4,6 +4,6 @@
   <PropertyGroup>
     <LangVersion>14</LangVersion>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <Version>12.1.0</Version>
+    <Version>12.1.1</Version>
   </PropertyGroup>
 </Project>

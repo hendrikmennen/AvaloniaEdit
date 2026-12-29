@@ -4,8 +4,8 @@
     <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
     <WarningsNotAsErrors>0612,0618</WarningsNotAsErrors>
     <PackageId>OneWare.AvaloniaEdit</PackageId>
-    <PackageDescription>This project is a port of AvalonEdit, a WPF-based text editor for Avalonia.</PackageDescription>
-    <PackageTags>editor;code-editor;avalonia;text-editor;netstandard</PackageTags>
+    <PackageDescription>Text editor control for Avalonia with syntax highlighting, code folding, code completion and multiple carets. OneWare fork of AvaloniaEdit, a port of AvalonEdit.</PackageDescription>
+    <PackageTags>avalonia;avaloniaui;avaloniaedit;text-editor;code-editor;editor;syntax-highlighting;oneware</PackageTags>
   </PropertyGroup>
 
   <ItemGroup>
@@ -33,4 +33,5 @@
   </ItemGroup>
 
   <Import Project="$(RepositoryTargetsRoot)/PackEnable.targets" />
+  <Import Project="..\..\build\OneWarePackage.targets" />
 </Project>

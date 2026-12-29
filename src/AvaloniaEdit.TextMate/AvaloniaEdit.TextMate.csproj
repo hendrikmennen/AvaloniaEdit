@@ -2,8 +2,9 @@
 
   <PropertyGroup>
     <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
-    <PackageDescription>TextMate integration for AvaloniaEdit.</PackageDescription>
+    <PackageDescription>Syntax highlighting with TextMate grammars and themes for OneWare.AvaloniaEdit, the OneWare fork of AvaloniaEdit.</PackageDescription>
     <PackageId>OneWare.AvaloniaEdit.TextMate</PackageId>
+    <PackageTags>avalonia;avaloniaui;avaloniaedit;textmate;syntax-highlighting;code-editor;oneware</PackageTags>
   </PropertyGroup>
 
   <ItemGroup>
@@ -17,4 +18,5 @@
   </ItemGroup>
 
   <Import Project="$(RepositoryTargetsRoot)/PackEnable.targets" />
+  <Import Project="..\..\build\OneWarePackage.targets" />
 </Project>
